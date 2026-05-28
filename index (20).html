@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prática RAIN</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Nunito:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --deep: #0d1b2a;
+    --mid: #1b3a5c;
+    --soft: #2a5f8f;
+    --accent: #7eb8d4;
+    --pale: #c8dfe8;
+    --white: #f0f6fa;
+    --text: #e8f4f8;
+    --muted: #8ab4c8;
+    --glass: rgba(255,255,255,0.06);
+    --glass-border: rgba(255,255,255,0.12);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--deep);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* ── RAIN ANIMATION ── */
+  .rain-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .drop {
+    position: absolute;
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, rgba(126,184,212,0.35), transparent);
+    border-radius: 999px;
+    animation: fall linear infinite;
+    opacity: 0;
+  }
+
+  @keyframes fall {
+    0%   { transform: translateY(-10vh); opacity: 0; }
+    5%   { opacity: 1; }
+    90%  { opacity: 0.6; }
+    100% { transform: translateY(110vh); opacity: 0; }
+  }
+
+  /* ── LAYOUT ── */
+  .site-wrap {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    padding: 0 1rem;
+  }
+
+  /* ── HEADER ── */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.5rem 1rem 1rem;
+    max-width: 760px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem;
+    font-weight: 300;
+    letter-spacing: 0.18em;
+    color: var(--pale);
+    text-transform: uppercase;
+  }
+
+  .logo span {
+    color: var(--accent);
+    font-style: italic;
+  }
+
+  .lang-switcher {
+    display: flex;
+    gap: 0;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .lang-btn {
+    padding: 0.35rem 0.85rem;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    background: transparent;
+    color: var(--muted);
+    border: none;
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+
+  .lang-btn.active {
+    background: var(--soft);
+    color: var(--white);
+  }
+
+  /* ── MAIN ── */
+  main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem 1rem 2rem;
+    max-width: 760px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  /* ── WELCOME SCREEN ── */
+  .welcome-screen {
+    text-align: center;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .welcome-emblem {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(5rem, 18vw, 9rem);
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: 0.2em;
+    background: linear-gradient(160deg, var(--pale) 0%, var(--accent) 50%, var(--soft) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  .welcome-headline {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.4rem, 4vw, 2rem);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--pale);
+    margin-bottom: 1.2rem;
+    line-height: 1.4;
+  }
+
+  .welcome-body {
+    font-size: 0.95rem;
+    line-height: 1.85;
+    color: var(--muted);
+    max-width: 520px;
+    margin: 0 auto 2.2rem;
+  }
+
+  .steps-preview {
+    display: flex;
+    gap: 1.2rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 2.5rem;
+  }
+
+  .step-pill {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    padding: 0.8rem 1.2rem;
+    text-align: left;
+    min-width: 130px;
+    transition: border-color 0.3s;
+  }
+
+  .step-pill:hover { border-color: rgba(126,184,212,0.3); }
+
+  .step-letter {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem;
+    font-weight: 500;
+    color: var(--accent);
+    line-height: 1;
+    display: block;
+    margin-bottom: 0.2rem;
+  }
+
+  .step-name {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ── PRACTICE SCREEN ── */
+  .practice-screen { display: none; width: 100%; animation: fadeUp 0.5s ease both; }
+
+  /* Progress bar */
+  .progress-bar-wrap {
+    display: flex;
+    gap: 0.4rem;
+    margin-bottom: 2rem;
+    justify-content: center;
+  }
+
+  .progress-seg {
+    height: 3px;
+    flex: 1;
+    max-width: 80px;
+    background: var(--glass);
+    border-radius: 999px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .progress-seg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+
+  .progress-seg.done::after { transform: scaleX(1); }
+  .progress-seg.active::after {
+    animation: segFill var(--seg-duration, 45s) linear forwards;
+  }
+
+  @keyframes segFill { to { transform: scaleX(1); } }
+
+  /* Step header */
+  .step-header {
+    text-align: center;
+    margin-bottom: 1.8rem;
+  }
+
+  .step-big-letter {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(4rem, 14vw, 7rem);
+    font-weight: 300;
+    line-height: 1;
+    background: linear-gradient(160deg, var(--pale) 0%, var(--accent) 70%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    display: block;
+    margin-bottom: 0.1rem;
+  }
+
+  .step-title-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.3rem, 4vw, 1.8rem);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--pale);
+  }
+
+  /* Timer circle */
+  .timer-ring-wrap {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 1.4rem;
+  }
+
+  .timer-ring {
+    position: relative;
+    width: 72px;
+    height: 72px;
+  }
+
+  .timer-ring svg {
+    transform: rotate(-90deg);
+    width: 72px;
+    height: 72px;
+  }
+
+  .timer-ring circle {
+    fill: none;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+
+  .ring-bg { stroke: rgba(126,184,212,0.12); }
+  .ring-fg { stroke: var(--accent); transition: stroke-dashoffset 1s linear; }
+
+  .timer-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 0.02em;
+  }
+
+  /* Guide text */
+  .guide-text {
+    text-align: center;
+    font-size: clamp(0.9rem, 2.5vw, 1.05rem);
+    line-height: 1.9;
+    color: var(--muted);
+    max-width: 520px;
+    margin: 0 auto 1.6rem;
+  }
+
+  /* Textarea */
+  .reflection-wrap {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 1rem;
+    margin-bottom: 1.4rem;
+    transition: border-color 0.3s;
+  }
+
+  .reflection-wrap:focus-within { border-color: rgba(126,184,212,0.4); }
+
+  .reflection-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+
+  .reflection-area {
+    width: 100%;
+    min-height: 100px;
+    background: transparent;
+    border: none;
+    outline: none;
+    resize: vertical;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: var(--text);
+    caret-color: var(--accent);
+  }
+
+  .reflection-area::placeholder { color: rgba(138,180,200,0.45); }
+
+  /* Meditation shortcut */
+  .meditation-shortcut {
+    text-align: center;
+    margin-bottom: 1.4rem;
+  }
+
+  .med-link-small {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.78rem;
+    color: var(--muted);
+    text-decoration: none;
+    border-bottom: 1px dashed rgba(138,180,200,0.3);
+    padding-bottom: 1px;
+    transition: color 0.2s, border-color 0.2s;
+  }
+
+  .med-link-small:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* Advance button */
+  .btn-advance {
+    display: block;
+    width: 100%;
+    padding: 0.9rem 1.5rem;
+    background: linear-gradient(135deg, var(--soft) 0%, var(--mid) 100%);
+    border: 1px solid rgba(126,184,212,0.25);
+    border-radius: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--pale);
+    cursor: pointer;
+    transition: all 0.25s ease;
+    text-transform: uppercase;
+  }
+
+  .btn-advance:hover {
+    background: linear-gradient(135deg, #3a75a8 0%, #254d7a 100%);
+    border-color: rgba(126,184,212,0.5);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 28px rgba(0,0,0,0.25);
+  }
+
+  .btn-advance:active { transform: translateY(0); }
+
+  /* ── COMPLETION SCREEN ── */
+  .completion-screen {
+    display: none;
+    text-align: center;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .completion-icon {
+    font-size: 3.5rem;
+    margin-bottom: 1rem;
+    display: block;
+    animation: dropIn 0.7s ease both;
+  }
+
+  @keyframes dropIn {
+    from { transform: translateY(-20px) scale(0.8); opacity: 0; }
+    to   { transform: translateY(0) scale(1); opacity: 1; }
+  }
+
+  .completion-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.6rem, 5vw, 2.4rem);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--pale);
+    margin-bottom: 1rem;
+    line-height: 1.3;
+  }
+
+  .completion-body {
+    font-size: clamp(0.9rem, 2.5vw, 1rem);
+    line-height: 1.9;
+    color: var(--muted);
+    max-width: 500px;
+    margin: 0 auto 2.2rem;
+  }
+
+  .btn-meditation {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 2rem;
+    background: linear-gradient(135deg, rgba(126,184,212,0.18) 0%, rgba(42,95,143,0.3) 100%);
+    border: 1px solid rgba(126,184,212,0.4);
+    border-radius: 16px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--pale);
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    letter-spacing: 0.02em;
+    margin-bottom: 1.5rem;
+    animation: pulse 3s ease infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(126,184,212,0.0); }
+    50%       { box-shadow: 0 0 0 10px rgba(126,184,212,0.08); }
+  }
+
+  .btn-meditation:hover {
+    background: linear-gradient(135deg, rgba(126,184,212,0.28) 0%, rgba(42,95,143,0.5) 100%);
+    border-color: rgba(126,184,212,0.7);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.3);
+  }
+
+  .sound-icon {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+  }
+
+  .btn-restart {
+    display: inline-block;
+    background: none;
+    border: none;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.82rem;
+    color: var(--muted);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: color 0.2s;
+  }
+
+  .btn-restart:hover { color: var(--pale); }
+
+  /* ── SHARED BUTTON (start) ── */
+  .btn-start {
+    display: inline-block;
+    padding: 0.85rem 2.5rem;
+    background: linear-gradient(135deg, var(--soft) 0%, var(--mid) 100%);
+    border: 1px solid rgba(126,184,212,0.25);
+    border-radius: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--pale);
+    cursor: pointer;
+    transition: all 0.25s ease;
+    text-transform: uppercase;
+  }
+
+  .btn-start:hover {
+    background: linear-gradient(135deg, #3a75a8 0%, #254d7a 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(0,0,0,0.3);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 1.2rem 1rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(138,180,200,0.3);
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(22px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 480px) {
+    .steps-preview { gap: 0.7rem; }
+    .step-pill { min-width: 100px; padding: 0.65rem 0.9rem; }
+    .step-letter { font-size: 1.6rem; }
+    header { padding: 1rem 0.5rem 0.75rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Rain canvas -->
+<div class="rain-canvas" id="rainCanvas"></div>
+
+<div class="site-wrap">
+  <header>
+    <div class="logo" id="logoText">Prática <span>RAIN</span></div>
+    <div class="lang-switcher">
+      <button class="lang-btn active" onclick="setLang('pt')" id="btnPT">PT</button>
+      <button class="lang-btn" onclick="setLang('es')" id="btnES">ES</button>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ── WELCOME ── -->
+    <div class="welcome-screen" id="welcomeScreen">
+      <span class="welcome-emblem">RAIN</span>
+      <p class="welcome-headline" id="welcomeHeadline">Uma pausa para dentro</p>
+      <p class="welcome-body" id="welcomeBody">Encontre um lugar confortável, respire fundo e permita-se alguns minutos de presença gentil consigo mesmo. Este processo simples vai te guiar com calma por quatro movimentos do coração.</p>
+      <div class="steps-preview">
+        <div class="step-pill">
+          <span class="step-letter">R</span>
+          <span class="step-name" id="pillR">Reconhecer</span>
+        </div>
+        <div class="step-pill">
+          <span class="step-letter">A</span>
+          <span class="step-name" id="pillA">Acolher</span>
+        </div>
+        <div class="step-pill">
+          <span class="step-letter">I</span>
+          <span class="step-name" id="pillI">Investigar</span>
+        </div>
+        <div class="step-pill">
+          <span class="step-letter">N</span>
+          <span class="step-name" id="pillN">Não se identificar</span>
+        </div>
+      </div>
+      <button class="btn-start" onclick="startPractice()" id="btnStart">Começar</button>
+    </div>
+
+    <!-- ── PRACTICE ── -->
+    <div class="practice-screen" id="practiceScreen">
+      <div class="progress-bar-wrap">
+        <div class="progress-seg" id="seg0"></div>
+        <div class="progress-seg" id="seg1"></div>
+        <div class="progress-seg" id="seg2"></div>
+        <div class="progress-seg" id="seg3"></div>
+      </div>
+
+      <div class="step-header">
+        <span class="step-big-letter" id="stepLetter">R</span>
+        <span class="step-title-text" id="stepTitle">Reconhecer</span>
+      </div>
+
+      <div class="timer-ring-wrap">
+        <div class="timer-ring">
+          <svg viewBox="0 0 72 72">
+            <circle class="ring-bg" cx="36" cy="36" r="30"/>
+            <circle class="ring-fg" cx="36" cy="36" r="30" id="ringFg"
+              stroke-dasharray="188.5" stroke-dashoffset="0"/>
+          </svg>
+          <div class="timer-text" id="timerText">2:50</div>
+        </div>
+      </div>
+
+      <p class="guide-text" id="guideText">Perceba o que está sentindo agora...</p>
+
+      <div class="reflection-wrap">
+        <span class="reflection-label" id="reflectionLabel">Espaço para você</span>
+        <textarea class="reflection-area" id="reflectionArea"
+          placeholder="Digite aqui o que surgir..." rows="4"></textarea>
+      </div>
+
+      <div class="meditation-shortcut">
+        <a href="#" id="medLinkSmall" target="_blank" class="med-link-small">
+          <svg class="sound-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+          </svg>
+          <span id="medLinkSmallText">Ouvir meditação guiada</span>
+        </a>
+      </div>
+
+      <button class="btn-advance" onclick="advance()" id="btnAdvance">Avançar →</button>
+    </div>
+
+    <!-- ── COMPLETION ── -->
+    <div class="completion-screen" id="completionScreen">
+      <span class="completion-icon">🌧️</span>
+      <h2 class="completion-title" id="completionTitle">Você chegou até aqui.</h2>
+      <p class="completion-body" id="completionBody">Que gentileza oferecer esse tempo a si mesmo. As emoções que você encontrou não precisam ser resolvidas — apenas reconhecidas, acolhidas e liberadas, como gotas de chuva que passam. Você é o céu, não a tempestade.</p>
+
+      <a href="#" id="btnMeditation" target="_blank" class="btn-meditation">
+        <svg class="sound-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+        </svg>
+        <span id="btnMeditationText">Ouvir Meditação RAIN por Débora Rebecchi</span>
+      </a>
+      <br>
+      <button class="btn-restart" onclick="restart()" id="btnRestart">Praticar novamente</button>
+    </div>
+
+  </main>
+
+  <footer id="footerText">Criado por Karina Ribeiro do Vale – Selfscope</footer>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// TRANSLATIONS
+// ─────────────────────────────────────────────
+const T = {
+  pt: {
+    logo: 'Prática <span>RAIN</span>',
+    welcomeHeadline: 'Uma pausa para dentro',
+    welcomeBody: 'Encontre um lugar confortável, respire fundo e permita-se alguns minutos de presença gentil consigo mesmo. Este processo simples vai te guiar com calma por quatro movimentos do coração.',
+    pillR: 'Reconhecer', pillA: 'Acolher', pillI: 'Investigar', pillN: 'Não se identificar',
+    btnStart: 'Começar',
+    reflectionLabel: 'Espaço para você',
+    medLinkSmallText: 'Ouvir meditação guiada',
+    btnAdvance: 'Avançar →',
+    completionTitle: 'Você chegou até aqui.',
+    completionBody: 'Que gentileza oferecer esse tempo a si mesmo. As emoções que você encontrou não precisam ser resolvidas — apenas reconhecidas, acolhidas e liberadas, como gotas de chuva que passam. Você é o céu, não a tempestade.',
+    btnMeditationText: 'Ouvir Meditação RAIN por Débora Rebecchi',
+    btnMeditationLink: 'https://on.soundcloud.com/9YoSoo2uvFCItJEX8f',
+    btnRestart: 'Praticar novamente',
+    footer: 'Criado por Karina Ribeiro do Vale – Selfscope',
+    steps: [
+      {
+        letter: 'R',
+        title: 'Reconhecer',
+        guide: 'Perceba o que está sentindo agora. Com gentileza, nomeie essa experiência — seja uma emoção, uma sensação no corpo, ou um estado de espírito. Não há resposta certa ou errada. Apenas olhe, com curiosidade e sem julgamento.',
+        placeholder: 'O que estou sentindo agora é...'
+      },
+      {
+        letter: 'A',
+        title: 'Acolher',
+        guide: 'Deixe essa experiência estar aqui, exatamente como ela é. Não tente afastá-la, consertá-la ou analisá-la agora. Internamente, ofereça um "tudo bem — isso está aqui" com toda a ternura que puder reunir.',
+        placeholder: 'Consigo acolher isso quando...'
+      },
+      {
+        letter: 'I',
+        title: 'Investigar',
+        guide: 'Com curiosidade gentil, explore como essa emoção vive no seu corpo. Há tensão, aperto, calor, leveza? Que pensamentos aparecem junto a ela? Toque essa experiência como quem cuida de algo precioso.',
+        placeholder: 'No meu corpo sinto... Pensamentos que surgem...'
+      },
+      {
+        letter: 'N',
+        title: 'Não se identificar',
+        guide: 'Lembre-se: você não é essa emoção. Ela é uma onda passageira num oceano muito maior. Descanse na consciência que observa — aquela parte em você que nunca foi ferida. Ofereça a si mesmo compaixão e ternura.',
+        placeholder: 'Sou maior do que essa emoção... Posso me oferecer...'
+      }
+    ]
+  },
+  es: {
+    logo: 'Práctica <span>RAIN</span>',
+    welcomeHeadline: 'Una pausa hacia adentro',
+    welcomeBody: 'Encuentra un lugar cómodo, respira profundo y permítete unos minutos de presencia gentil contigo mismo. Este sencillo proceso te guiará con calma a través de cuatro movimientos del corazón.',
+    pillR: 'Reconocer', pillA: 'Aceptar', pillI: 'Investigar', pillN: 'No identificarse',
+    btnStart: 'Comenzar',
+    reflectionLabel: 'Espacio para ti',
+    medLinkSmallText: 'Escuchar meditación guiada',
+    btnAdvance: 'Avanzar →',
+    completionTitle: 'Llegaste hasta aquí.',
+    completionBody: 'Qué hermoso gesto ofrecerte este tiempo. Las emociones que encontraste no necesitan resolverse — solo ser reconocidas, acogidas y liberadas, como gotas de lluvia que pasan. Eres el cielo, no la tormenta.',
+    btnMeditationText: 'Escuchar Meditación RAIN por Débora Rebecchi',
+    btnMeditationLink: 'https://on.soundcloud.com/lfcTGVih16cOTA2SjY',
+    btnRestart: 'Practicar de nuevo',
+    footer: 'Creado por Karina Ribeiro do Vale – Selfscope',
+    steps: [
+      {
+        letter: 'R',
+        title: 'Reconocer',
+        guide: 'Observa lo que sientes ahora. Con gentileza, ponle nombre a esa experiencia — una emoción, una sensación en el cuerpo, un estado de ánimo. No hay respuesta correcta o incorrecta. Solo mira, con curiosidad y sin juicio.',
+        placeholder: 'Lo que siento ahora es...'
+      },
+      {
+        letter: 'A',
+        title: 'Aceptar',
+        guide: 'Deja que esta experiencia esté aquí, exactamente como es. No intentes alejarla, arreglarla ni analizarla ahora. Internamente, ofrece un "está bien — esto está aquí" con toda la ternura que puedas reunir.',
+        placeholder: 'Puedo acoger esto cuando...'
+      },
+      {
+        letter: 'I',
+        title: 'Investigar',
+        guide: 'Con curiosidad gentil, explora cómo vive esa emoción en tu cuerpo. ¿Hay tensión, opresión, calor, ligereza? ¿Qué pensamientos aparecen junto a ella? Toca esta experiencia como quien cuida algo precioso.',
+        placeholder: 'En mi cuerpo siento... Los pensamientos que surgen...'
+      },
+      {
+        letter: 'N',
+        title: 'No identificarse',
+        guide: 'Recuerda: tú no eres esa emoción. Es una ola pasajera en un océano mucho más vasto. Descansa en la conciencia que observa — esa parte de ti que nunca fue herida. Ofrécete compasión y ternura.',
+        placeholder: 'Soy más que esta emoción... Puedo ofrecerme...'
+      }
+    ]
+  }
+};
+
+// ─────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────
+let lang = 'pt';
+let currentStep = 0;
+let timerInterval = null;
+let secondsLeft = 45;
+const STEP_DURATION = 170;
+const CIRCUMFERENCE = 2 * Math.PI * 30; // r=30
+const responses = ['', '', '', ''];
+
+// ─────────────────────────────────────────────
+// RAIN DROPS
+// ─────────────────────────────────────────────
+(function spawnRain() {
+  const canvas = document.getElementById('rainCanvas');
+  const COUNT = window.innerWidth < 480 ? 28 : 55;
+  for (let i = 0; i < COUNT; i++) {
+    const d = document.createElement('div');
+    d.className = 'drop';
+    const left = Math.random() * 100;
+    const height = 60 + Math.random() * 120;
+    const duration = 1.8 + Math.random() * 3.2;
+    const delay = Math.random() * 5;
+    const opacity = 0.2 + Math.random() * 0.5;
+    d.style.cssText = `left:${left}%;height:${height}px;animation-duration:${duration}s;animation-delay:${delay}s;opacity:${opacity}`;
+    canvas.appendChild(d);
+  }
+})();
+
+// ─────────────────────────────────────────────
+// LANG
+// ─────────────────────────────────────────────
+function setLang(l) {
+  lang = l;
+  document.getElementById('btnPT').classList.toggle('active', l === 'pt');
+  document.getElementById('btnES').classList.toggle('active', l === 'es');
+  document.documentElement.lang = l === 'pt' ? 'pt-BR' : 'es';
+  applyTranslations();
+}
+
+function applyTranslations() {
+  const t = T[lang];
+  document.getElementById('logoText').innerHTML = t.logo;
+  document.getElementById('welcomeHeadline').textContent = t.welcomeHeadline;
+  document.getElementById('welcomeBody').textContent = t.welcomeBody;
+  document.getElementById('pillR').textContent = t.pillR;
+  document.getElementById('pillA').textContent = t.pillA;
+  document.getElementById('pillI').textContent = t.pillI;
+  document.getElementById('pillN').textContent = t.pillN;
+  document.getElementById('btnStart').textContent = t.btnStart;
+  document.getElementById('reflectionLabel').textContent = t.reflectionLabel;
+  document.getElementById('medLinkSmallText').textContent = t.medLinkSmallText;
+  document.getElementById('medLinkSmall').href = t.btnMeditationLink;
+  document.getElementById('btnAdvance').textContent = t.btnAdvance;
+  document.getElementById('completionTitle').textContent = t.completionTitle;
+  document.getElementById('completionBody').textContent = t.completionBody;
+  document.getElementById('btnMeditationText').textContent = t.btnMeditationText;
+  document.getElementById('btnMeditation').href = t.btnMeditationLink;
+  document.getElementById('btnRestart').textContent = t.btnRestart;
+  document.getElementById('footerText').textContent = t.footer;
+
+  // Update current step if practice is active
+  if (document.getElementById('practiceScreen').style.display !== 'none') {
+    renderStep(currentStep);
+  }
+}
+
+// ─────────────────────────────────────────────
+// TIMER
+// ─────────────────────────────────────────────
+function startTimer() {
+  clearInterval(timerInterval);
+  secondsLeft = STEP_DURATION;
+  updateTimerDisplay();
+
+  // Reset progress seg animation
+  const seg = document.getElementById('seg' + currentStep);
+  seg.classList.remove('done');
+  seg.classList.add('active');
+  seg.style.setProperty('--seg-duration', STEP_DURATION + 's');
+
+  timerInterval = setInterval(() => {
+    secondsLeft--;
+    updateTimerDisplay();
+    if (secondsLeft <= 0) {
+      clearInterval(timerInterval);
+      // Auto nudge after timer but don't force advance
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const mins = Math.floor(secondsLeft / 60);
+  const secs = secondsLeft % 60;
+  document.getElementById('timerText').textContent =
+    mins + ':' + String(secs).padStart(2, '0');
+
+  const progress = secondsLeft / STEP_DURATION;
+  const offset = CIRCUMFERENCE * progress;
+  document.getElementById('ringFg').style.strokeDashoffset = CIRCUMFERENCE - offset;
+}
+
+// ─────────────────────────────────────────────
+// PRACTICE FLOW
+// ─────────────────────────────────────────────
+function renderStep(idx) {
+  const step = T[lang].steps[idx];
+  document.getElementById('stepLetter').textContent = step.letter;
+  document.getElementById('stepTitle').textContent = step.title;
+  document.getElementById('guideText').textContent = step.guide;
+  document.getElementById('reflectionArea').placeholder = step.placeholder;
+}
+
+function startPractice() {
+  currentStep = 0;
+  responses.fill('');
+  document.getElementById('welcomeScreen').style.display = 'none';
+  document.getElementById('completionScreen').style.display = 'none';
+  const ps = document.getElementById('practiceScreen');
+  ps.style.display = 'block';
+
+  // Reset segs
+  for (let i = 0; i < 4; i++) {
+    const s = document.getElementById('seg' + i);
+    s.classList.remove('done', 'active');
+    // Force reflow
+    void s.offsetWidth;
+  }
+
+  renderStep(0);
+  startTimer();
+}
+
+function advance() {
+  // Save response
+  responses[currentStep] = document.getElementById('reflectionArea').value;
+
+  // Mark seg done
+  const seg = document.getElementById('seg' + currentStep);
+  seg.classList.remove('active');
+  seg.classList.add('done');
+
+  clearInterval(timerInterval);
+  currentStep++;
+
+  if (currentStep >= 4) {
+    showCompletion();
+    return;
+  }
+
+  document.getElementById('reflectionArea').value = '';
+  renderStep(currentStep);
+  startTimer();
+}
+
+function showCompletion() {
+  document.getElementById('practiceScreen').style.display = 'none';
+  const cs = document.getElementById('completionScreen');
+  cs.style.display = 'block';
+  // Ensure link is correct
+  document.getElementById('btnMeditation').href = T[lang].btnMeditationLink;
+}
+
+function restart() {
+  document.getElementById('completionScreen').style.display = 'none';
+  document.getElementById('welcomeScreen').style.display = 'block';
+}
+
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+applyTranslations();
+</script>
+</body>
+</html>
